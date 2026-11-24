@@ -20,7 +20,10 @@ abstract class AppStrings {
   ];
 
   String get appName;
-  String get tagline;
+  String tagline(int cells);
+  String get boardEnglish;
+  String get boardEuropean;
+  String get boardTriangle;
   String get pegCountLabel;
   String get moves;
   String get undo;
@@ -86,7 +89,14 @@ class _RuStrings extends AppStrings {
   @override
   String get appName => 'Тактика';
   @override
-  String get tagline => 'Головоломка на 33 ячейки';
+  String tagline(int cells) =>
+      'Головоломка на $cells ${cells % 10 == 3 ? 'ячейки' : 'ячеек'}';
+  @override
+  String get boardEnglish => 'Английское';
+  @override
+  String get boardEuropean => 'Европейское';
+  @override
+  String get boardTriangle => 'Треугольное';
   @override
   String get pegCountLabel => 'фишек осталось';
   @override
@@ -223,7 +233,13 @@ class _EnStrings extends AppStrings {
   @override
   String get appName => 'Tactics';
   @override
-  String get tagline => 'Peg solitaire on 33 cells';
+  String tagline(int cells) => 'Peg solitaire on $cells cells';
+  @override
+  String get boardEnglish => 'English';
+  @override
+  String get boardEuropean => 'European';
+  @override
+  String get boardTriangle => 'Triangle';
   @override
   String get pegCountLabel => 'pegs left';
   @override

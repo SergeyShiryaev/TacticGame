@@ -269,7 +269,38 @@ class _BoardViewState extends State<BoardView> with TickerProviderStateMixin {
   }
 
   void _moveCursor(int dRow, int dCol) {
-    final int start = _scene.cursorCell ?? BoardGeometry.centerIndex;
+    final int start = _scene.cursorCell ?? BoardGeometry.startEmptyIndex;
+    if (BoardGeometry.isTriangle) {
+      if (_scene.cursorCell != null) {
+        final Offset from = _metrics.centerOf(start);
+        int? best;
+        double bestScore = double.infinity;
+        for (final int index in BoardGeometry.playableIndexes) {
+          final Offset d = _metrics.centerOf(index) - from;
+          final double along = d.dx * dCol + d.dy * dRow;
+          final double across = (dCol != 0 ? d.dy : d.dx).abs();
+          if (along <= 1) {
+            continue;
+          }
+          final double score = along + across * 2;
+          if (score < bestScore) {
+            bestScore = score;
+            best = index;
+          }
+        }
+        if (best == null) {
+          return;
+        }
+        _scene
+          ..cursorCell = best
+          ..repaint();
+        return;
+      }
+      _scene
+        ..cursorCell = start
+        ..repaint();
+      return;
+    }
     int row = BoardGeometry.rowOf(start);
     int col = BoardGeometry.colOf(start);
     if (_scene.cursorCell != null) {

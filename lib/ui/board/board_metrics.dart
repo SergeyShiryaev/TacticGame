@@ -27,17 +27,38 @@ final class BoardMetrics {
   final double pad;
   final double gap;
 
-  double get cellSize => (side - 2 * pad - (BoardGeometry.size - 1) * gap) / BoardGeometry.size;
+  double get cellSize => BoardGeometry.isTriangle
+      ? triWidth * 0.7
+      : (side - 2 * pad - (BoardGeometry.size - 1) * gap) / BoardGeometry.size;
+
+  /// Треугольное поле: ширина основания одной треугольной ячейки.
+  double get triWidth => (side - 2 * pad) / BoardGeometry.triangleRows;
+
+  /// Высота равностороннего треугольника.
+  double get triHeight => triWidth * 0.8660254037844386;
+
+  /// Верх треугольного поля (поле центрируется по вертикали).
+  double get triTop => (side - BoardGeometry.triangleRows * triHeight) / 2;
+
+  /// Центр верхней (вершиной вверх) треугольной ячейки — точка вершины и y верха.
+  Offset triApex(int row, int col) => Offset(
+        pad + (col + (BoardGeometry.triangleRows - 1 - row) / 2 + 0.5) * triWidth,
+        triTop + row * triHeight,
+      );
 
   double get pegDiameter => cellSize * 0.84;
 
   double _step(double cellSize) => cellSize + gap;
 
   Offset centerOf(int index) {
-    final double c = cellSize;
-    final double step = _step(c);
     final int row = BoardGeometry.rowOf(index);
     final int col = BoardGeometry.colOf(index);
+    if (BoardGeometry.isTriangle) {
+      final Offset apex = triApex(row, col);
+      return Offset(apex.dx, apex.dy + triHeight * 2 / 3);
+    }
+    final double c = cellSize;
+    final double step = _step(c);
     return Offset(pad + col * step + c / 2, pad + row * step + c / 2);
   }
 
@@ -48,6 +69,18 @@ final class BoardMetrics {
 
   /// Ближайшая игровая клетка под точкой (для drag-and-drop), либо null.
   int? cellAt(Offset local) {
+    if (BoardGeometry.isTriangle) {
+      int? best;
+      double bestDist = triWidth * 0.5;
+      for (final int index in BoardGeometry.playableIndexes) {
+        final double dist = (local - centerOf(index)).distance;
+        if (dist < bestDist) {
+          bestDist = dist;
+          best = index;
+        }
+      }
+      return best;
+    }
     final double c = cellSize;
     final double step = _step(c);
     if (local.dx < 0 || local.dy < 0 || local.dx > size.width || local.dy > size.height) {

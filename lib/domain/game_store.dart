@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import 'board.dart';
+import 'board_geometry.dart';
 import 'game_result.dart';
 import 'game_state.dart';
 import 'move.dart';
@@ -126,6 +127,7 @@ class GameStore extends ChangeNotifier {
     final Board board = state.board;
     final List<int> args = <int>[
       kIsWeb ? 150000 : 3000000,
+      BoardGeometry.variant.index,
       for (final int cell in board.pegByCell.keys) cell,
     ];
     final List<int> raw = await compute<List<int>, List<int>>(

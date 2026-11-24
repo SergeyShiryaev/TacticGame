@@ -34,26 +34,34 @@ final class HintResult {
   }
 }
 
-/// Вход для `compute`: первый элемент — бюджет узлов, остальные — индексы
+/// Вход для `compute`: бюджет узлов, индекс варианта поля, затем индексы
 /// занятых клеток.
 List<int> solveHintEntry(List<int> args) {
   final int budget = args[0];
-  final Board board = Board.fromOccupied(args.sublist(1));
+  BoardGeometry.useVariant(BoardVariant.values[args[1]]);
+  final Board board = Board.fromOccupied(args.sublist(2));
   return PegSolver(budget: budget).hint(board).toList();
 }
 
 /// Поиск решения с запоминанием тупиковых позиций.
 ///
 /// Позиция хранится двумя целыми: младшие 32 бита и один старший. На вебе
-/// побитовые операции работают только с 32 битами, поэтому 33 клетки в одно
+/// побитовые операции работают только с 32 битами, поэтому 33–37 клеток в одно
 /// число не помещаются.
 class PegSolver {
   PegSolver({required this.budget});
 
   final int budget;
 
-  static final List<int> _bitOfCell = _buildBitOfCell();
-  static final List<_Jump> _jumps = _buildJumps();
+  static final Map<BoardVariant, List<int>> _bitCache = <BoardVariant, List<int>>{};
+  static final Map<BoardVariant, List<_Jump>> _jumpCache = <BoardVariant, List<_Jump>>{};
+
+  late final List<int> _bitOfCell =
+      _bitCache.putIfAbsent(BoardGeometry.variant, _buildBitOfCell);
+  late final List<_Jump> _jumps = _jumpCache.putIfAbsent(
+    BoardGeometry.variant,
+    () => _buildJumps(_bitOfCell),
+  );
 
   static List<int> _buildBitOfCell() {
     final List<int> result = List<int>.filled(BoardGeometry.cellCount, -1);
@@ -64,7 +72,7 @@ class PegSolver {
     return result;
   }
 
-  static List<_Jump> _buildJumps() {
+  static List<_Jump> _buildJumps(List<int> bits) {
     final List<_Jump> result = <_Jump>[];
     for (final int from in BoardGeometry.playableIndexes) {
       final int row = BoardGeometry.rowOf(from);
@@ -83,9 +91,9 @@ class PegSolver {
           from,
           through,
           BoardGeometry.index(toRow, toCol),
-          _bitOfCell[from],
-          _bitOfCell[through],
-          _bitOfCell[BoardGeometry.index(toRow, toCol)],
+          bits[from],
+          bits[through],
+          bits[BoardGeometry.index(toRow, toCol)],
         ));
       }
     }

@@ -15,7 +15,7 @@ class MainActivity : FlutterActivity() {
             // Системная заставка уходит плавно: растворяется и чуть растёт.
             // Анимация идёт поверх уже готового меню и старт не задерживает.
             splashScreen.setOnExitAnimationListener { provider ->
-                val view = provider.view
+                val view = provider
                 view.isClickable = false
                 view.animate()
                     .alpha(0f)

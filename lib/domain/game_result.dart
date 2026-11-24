@@ -35,7 +35,7 @@ final class GameResult {
 
   static GameGrade _gradeOf(int pegsLeft, int? lonePegIndex) {
     if (pegsLeft == 1) {
-      return lonePegIndex == BoardGeometry.centerIndex
+      return lonePegIndex == BoardGeometry.startEmptyIndex
           ? GameGrade.perfectWin
           : GameGrade.lonePegOffCenter;
     }

@@ -37,7 +37,7 @@ final class Board {
     final List<Peg?> cells = List<Peg?>.filled(BoardGeometry.cellCount, null);
     int nextId = 1;
     for (final int index in BoardGeometry.playableIndexes) {
-      if (index == BoardGeometry.centerIndex) {
+      if (index == BoardGeometry.startEmptyIndex) {
         continue;
       }
       cells[index] = Peg(nextId++);
@@ -144,7 +144,13 @@ final class Board {
     }
     final int dRow = BoardGeometry.rowOf(to) - BoardGeometry.rowOf(from);
     final int dCol = BoardGeometry.colOf(to) - BoardGeometry.colOf(from);
-    final bool straight = (dRow == 0 && dCol.abs() == 2) || (dCol == 0 && dRow.abs() == 2);
+    bool straight = false;
+    for (int d = 0; d < BoardGeometry.dRow.length; d++) {
+      if (dRow == BoardGeometry.dRow[d] * 2 && dCol == BoardGeometry.dCol[d] * 2) {
+        straight = true;
+        break;
+      }
+    }
     if (!straight) {
       return null;
     }

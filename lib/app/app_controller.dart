@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 
 import '../core/game_feedback.dart';
 import '../core/key_value_storage.dart';
+import '../domain/board_geometry.dart';
 import '../domain/game_store.dart';
 import '../features/settings/settings_controller.dart';
 import '../features/stats/stats_controller.dart';
@@ -18,6 +19,7 @@ class AppController extends ChangeNotifier {
   }
 
   static const String _gameKey = 'game.v1';
+  static const String _variantKey = 'board.variant';
 
   final KeyValueStorage storage;
   final SettingsController settings;
@@ -26,6 +28,23 @@ class AppController extends ChangeNotifier {
 
   GameStore? _game;
   List<int>? _savedMoves;
+  BoardVariant _savedVariant = BoardVariant.english;
+
+  /// Выбранный вариант поля для новой партии.
+  BoardVariant _variant = BoardVariant.english;
+  BoardVariant get variant => _variant;
+  set variant(BoardVariant value) {
+    if (_variant == value) {
+      return;
+    }
+    _variant = value;
+    BoardGeometry.useVariant(value);
+    storage.write(_variantKey, value.name);
+    notifyListeners();
+  }
+
+  /// Вариант сохранённой партии.
+  BoardVariant get savedVariant => _savedVariant;
   int _savedTick = -1;
   bool _resultRecorded = false;
 
@@ -46,10 +65,16 @@ class AppController extends ChangeNotifier {
       app.stats.load(),
       app._loadSavedGame(),
     ]);
+    BoardGeometry.useVariant(app._variant);
     return app;
   }
 
   Future<void> _loadSavedGame() async {
+    final String? savedVariant = await storage.read(_variantKey);
+    _variant = BoardVariant.values.firstWhere(
+      (BoardVariant v) => v.name == savedVariant,
+      orElse: () => BoardVariant.english,
+    );
     final String? raw = await storage.read(_gameKey);
     if (raw == null) {
       return;
@@ -58,6 +83,10 @@ class AppController extends ChangeNotifier {
       final Object? data = jsonDecode(raw);
       if (data is Map<String, Object?> && data['moves'] is List<Object?>) {
         _savedMoves = (data['moves']! as List<Object?>).cast<int>();
+        _savedVariant = BoardVariant.values.firstWhere(
+          (BoardVariant v) => v.name == data['board'],
+          orElse: () => BoardVariant.english,
+        );
       }
     } catch (_) {
       _savedMoves = null;
@@ -68,6 +97,7 @@ class AppController extends ChangeNotifier {
   void openGame({required bool resume}) {
     _game?.removeListener(_onGameChanged);
     _game?.dispose();
+    BoardGeometry.useVariant(resume ? _savedVariant : _variant);
     final GameStore store =
         GameStore(savedMoves: resume ? _savedMoves : null);
     _game = store;
@@ -104,7 +134,15 @@ class AppController extends ChangeNotifier {
       return;
     }
     _savedMoves = moves;
-    storage.write(_gameKey, jsonEncode(<String, Object?>{'v': 1, 'moves': moves}));
+    _savedVariant = BoardGeometry.variant;
+    storage.write(
+      _gameKey,
+      jsonEncode(<String, Object?>{
+        'v': 1,
+        'board': BoardGeometry.variant.name,
+        'moves': moves,
+      }),
+    );
     notifyListeners();
   }
 
