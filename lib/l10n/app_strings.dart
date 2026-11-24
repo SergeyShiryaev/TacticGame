@@ -23,6 +23,7 @@ abstract class AppStrings {
   String tagline(int cells);
   String get boardEnglish;
   String get boardEuropean;
+  String get boardChoice;
   String get boardTriangle;
   String get pegCountLabel;
   String get moves;
@@ -95,6 +96,8 @@ class _RuStrings extends AppStrings {
   String get boardEnglish => 'Английское';
   @override
   String get boardEuropean => 'Европейское';
+  @override
+  String get boardChoice => 'Выбор поля';
   @override
   String get boardTriangle => 'Треугольное';
   @override
@@ -238,6 +241,8 @@ class _EnStrings extends AppStrings {
   String get boardEnglish => 'English';
   @override
   String get boardEuropean => 'European';
+  @override
+  String get boardChoice => 'Choose board';
   @override
   String get boardTriangle => 'Triangle';
   @override

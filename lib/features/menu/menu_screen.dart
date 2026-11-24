@@ -114,7 +114,13 @@ class MenuScreen extends StatelessWidget {
                         textAlign: TextAlign.center,
                         style: const TextStyle(color: AppPalette.textSoft),
                       ),
-                      const SizedBox(height: 24),
+                      const SizedBox(height: 6),
+                      Text(
+                        s.boardChoice,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(color: AppPalette.textSoft),
+                      ),
+                      const SizedBox(height: 12),
                       SegmentedButton<BoardVariant>(
                         showSelectedIcon: false,
                         segments: <ButtonSegment<BoardVariant>>[
